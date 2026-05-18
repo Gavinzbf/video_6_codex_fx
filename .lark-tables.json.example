@@ -1,0 +1,58 @@
+{
+  "_comment": "复制本文件为 .lark-tables.json 后填值。字段名见 references/lark-archive-workflow.md。",
+  "default_base_token": "<新 base token>",
+  "bases": {
+    "<新 base token>": {
+      "tables": {
+        "breakdown": "tbl原视频拆解表 table_id",
+        "gen_prompts": "tbl生图提示词表 table_id",
+        "replication": "tblSeedance 复刻包表 table_id"
+      },
+      "field_ids": {
+        "breakdown": {
+          "task_slug": "fld任务字段ID",
+          "shot_id": "fld分镜编号字段ID",
+          "time_range": "fld时间区间字段ID",
+          "visual_content": "fld画面内容字段ID",
+          "action": "fld动作字段ID",
+          "shot_composition": "fld景别字段ID",
+          "camera_motion": "fld运镜字段ID",
+          "product_role": "fld产品出现方式字段ID",
+          "dialogue_subtitle_voiceover": "fld口播旁白字段ID"
+        },
+        "gen_prompts": {
+          "task_slug": "fld任务字段ID",
+          "title": "fld图片标题字段ID",
+          "model": "fld模型字段ID",
+          "aspect_ratio": "fld宽高比字段ID",
+          "size": "fld尺寸字段ID",
+          "final_prompt": "fld完整提示词字段ID",
+          "notes": "fld备注字段ID",
+          "reference_image_1": "fld参考图1字段ID",
+          "reference_image_2": "fld参考图2字段ID",
+          "reference_image_3": "fld参考图3字段ID",
+          "reference_image_4": "fld参考图4字段ID",
+          "reference_image_5": "fld参考图5字段ID",
+          "generated_image": "fld生成图字段ID"
+        },
+        "replication": {
+          "task_slug": "fld任务字段ID",
+          "segment": "fld段落编号字段ID",
+          "name": "fld段落名称字段ID",
+          "time_range": "fld时间区间字段ID",
+          "duration": "fld时长字段ID",
+          "full_prompt": "fld完整提示词字段ID",
+          "notes": "fld备注字段ID",
+          "generation_source": "fld生成方式字段ID",
+          "generation_note": "fld生成备注字段ID",
+          "reference_image_1": "fld参考图1字段ID",
+          "reference_image_2": "fld参考图2字段ID",
+          "reference_image_3": "fld参考图3字段ID",
+          "reference_image_4": "fld参考图4字段ID",
+          "reference_image_5": "fld参考图5字段ID",
+          "video": "fld视频字段ID"
+        }
+      }
+    }
+  }
+}

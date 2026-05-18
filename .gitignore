@@ -1,0 +1,29 @@
+# Secrets — never commit
+.env
+.env.local
+.lark-tables.json
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Cache / output
+.agents/cache/
+.agents/output/
+*.log
+tmp/
+output/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

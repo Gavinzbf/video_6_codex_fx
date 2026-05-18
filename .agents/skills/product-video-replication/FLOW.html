@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>product-video-replication · 流程地图</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: #f4f6fa;
+    color: #1f2937;
+    line-height: 1.55;
+    padding-bottom: 80px;
+  }
+
+  /* ── header ── */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: white;
+    padding: 36px 48px 28px;
+  }
+  header h1 { font-size: 26px; margin-bottom: 6px; }
+  header p { color: #cbd5e1; font-size: 14px; max-width: 900px; }
+  .legend {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 24px 32px 60px; }
+  h2 {
+    font-size: 18px;
+    margin: 32px 0 16px;
+    color: #0f172a;
+    border-left: 4px solid #2563eb;
+    padding-left: 10px;
+  }
+
+  /* ── 地铁线 ── */
+  .line {
+    position: relative;
+    padding: 24px 0;
+  }
+  .line::before {
+    content: "";
+    position: absolute;
+    left: 80px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: linear-gradient(180deg, #3b82f6 0%, #8b5cf6 50%, #f59e0b 100%);
+    border-radius: 3px;
+    z-index: 0;
+  }
+
+  .station {
+    position: relative;
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    align-items: stretch;
+    padding: 6px 0;
+    z-index: 1;
+  }
+  .station-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .marker-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: white;
+    border: 4px solid #3b82f6;
+    box-shadow: 0 4px 12px rgba(59,130,246,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #1e3a8a;
+    font-size: 16px;
+    z-index: 2;
+    margin-top: 8px;
+  }
+  .marker-circle.gate {
+    border-color: #d97706;
+    color: #92400e;
+    box-shadow: 0 4px 12px rgba(217,119,6,0.3);
+    background: #fffbeb;
+  }
+  .marker-circle.decision {
+    border-color: #7c3aed;
+    color: #5b21b6;
+    background: #f5f3ff;
+    box-shadow: 0 4px 12px rgba(124,58,237,0.25);
+    transform: rotate(45deg);
+    border-radius: 8px;
+  }
+  .marker-circle.decision span { transform: rotate(-45deg); }
+  .marker-circle.input, .marker-circle.output {
+    background: #0f172a;
+    color: white;
+    border-color: #0f172a;
+    font-size: 20px;
+  }
+  .marker-label {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #64748b;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .station-content {
+    background: white;
+    margin: 12px 0 12px 24px;
+    padding: 18px 22px;
+    border-radius: 12px;
+    border-left: 5px solid #3b82f6;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .station-content.gate {
+    background: #fffbeb;
+    border-left-color: #d97706;
+  }
+  .station-content.decision {
+    background: #f5f3ff;
+    border-left-color: #7c3aed;
+  }
+  .station-content.optional {
+    background: #f0fdf4;
+    border-left-color: #16a34a;
+  }
+  .station-content.terminus {
+    background: #0f172a;
+    color: white;
+    border-left-color: #fbbf24;
+  }
+  .station-content.terminus h3 { color: white; }
+  .station-content.terminus .meta { color: #cbd5e1; }
+
+  .station h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge.auto { background: #dbeafe; color: #1e3a8a; }
+  .badge.gate { background: #fed7aa; color: #7c2d12; }
+  .badge.decision { background: #ddd6fe; color: #4c1d95; }
+  .badge.optional { background: #bbf7d0; color: #14532d; }
+  .badge.manual { background: #fef3c7; color: #78350f; }
+
+  .description {
+    color: #475569;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 4px 12px;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .meta .k { color: #64748b; font-weight: 500; }
+  .meta .v { color: #1f2937; }
+  .meta code {
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+    color: #0f172a;
+  }
+  .station-content.terminus .meta code {
+    background: rgba(251,191,36,0.18);
+    color: #fbbf24;
+  }
+
+  /* 分支 */
+  .branch {
+    position: relative;
+    margin: 8px 0 8px 80px;
+    padding-left: 32px;
+  }
+  .branch-title {
+    background: #7c3aed;
+    color: white;
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 36px;
+  }
+  .lanes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-top: 12px;
+    background: #faf5ff;
+    border-radius: 12px;
+    border: 2px dashed #c4b5fd;
+    overflow: hidden;
+  }
+  .lane {
+    padding: 16px 20px;
+    background: white;
+    border-right: 2px dashed #c4b5fd;
+  }
+  .lane:last-child { border-right: none; }
+  .lane-label {
+    font-weight: 700;
+    color: #5b21b6;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .lane-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lane-step {
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-left: 3px solid #2563eb;
+    font-size: 13px;
+  }
+  .lane-step.optional { border-left-color: #16a34a; }
+  .lane-step .step-name { font-weight: 600; color: #0f172a; }
+  .lane-step .step-detail { color: #475569; font-size: 12px; margin-top: 2px; }
+
+  .arrow-down {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 22px;
+    margin: -8px 0 -8px 80px;
+    width: 56px;
+    line-height: 1;
+  }
+
+  /* 回环（失败重试） */
+  .fail-loop {
+    display: inline-block;
+    margin-left: 12px;
+    padding: 2px 10px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* tools */
+  .tool-block {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 24px;
+    border: 1px solid #e2e8f0;
+  }
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .tool {
+    padding: 12px 14px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border-left: 3px solid #2563eb;
+  }
+  .tool .name { font-weight: 600; color: #0f172a; font-size: 13px; }
+  .tool .desc { color: #475569; font-size: 12px; margin-top: 2px; }
+  .tool code {
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-family: "SF Mono", monospace;
+  }
+
+  /* directory tree (pre 保留换行) */
+  pre.tree {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 12px;
+    padding: 24px 28px;
+    font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0;
+    tab-size: 4;
+  }
+  pre.tree .root { color: #fbbf24; font-weight: 700; }
+  pre.tree .dir { color: #60a5fa; font-weight: 700; }
+  pre.tree .file-key { color: #34d399; font-weight: 600; }
+  pre.tree .file-int { color: #94a3b8; font-style: italic; }
+  pre.tree .file { color: #e2e8f0; }
+  pre.tree .star { color: #fbbf24; }
+  pre.tree .note { color: #94a3b8; }
+  pre.tree .note-hot { color: #fbbf24; }
+  pre.tree .branch { color: #475569; }
+  pre.tree .header { color: #64748b; }
+  .tree-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 12px 0 8px;
+    font-size: 12px;
+  }
+  .tree-legend span { display: flex; align-items: center; gap: 5px; }
+  .tree-legend .swatch {
+    width: 14px; height: 14px; border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* 渐进式加载 */
+  .pd-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 32px 40px;
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .pd-stat { text-align: center; }
+  .pd-stat .pd-label { color: #cbd5e1; font-size: 12px; letter-spacing: 0.5px; }
+  .pd-stat .pd-num { font-size: 44px; font-weight: 800; line-height: 1.1; margin: 6px 0; }
+  .pd-stat .pd-num.red { color: #fca5a5; }
+  .pd-stat .pd-num.green { color: #6ee7b7; }
+  .pd-stat .pd-sublabel { color: #94a3b8; font-size: 11px; }
+  .pd-arrow {
+    font-size: 28px;
+    color: #94a3b8;
+  }
+  .pd-badge {
+    display: inline-block;
+    background: #fbbf24;
+    color: #1e293b;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  /* 4 层架构 */
+  .layers { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .layer {
+    display: grid;
+    grid-template-columns: 88px 36px 1fr 110px;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    color: white;
+  }
+  .layer .l-tag {
+    background: rgba(0,0,0,0.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .layer .l-icon { font-size: 22px; text-align: center; }
+  .layer .l-body { font-size: 13px; }
+  .layer .l-body .l-name { font-weight: 700; font-size: 14px; }
+  .layer .l-body .l-meta {
+    color: rgba(255,255,255,0.85);
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  .layer .l-size {
+    background: rgba(0,0,0,0.3);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+  }
+  .layer.l1 { background: #ef4444; }
+  .layer.l2 { background: #f59e0b; }
+  .layer.l3 { background: #3b82f6; }
+  .layer.l4 { background: #10b981; }
+
+  /* token 对比柱状 */
+  .pd-bars {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 12px;
+  }
+  .pd-bar-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 110px;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .pd-bar-row:last-child { margin-bottom: 0; }
+  .pd-bar-row .pd-bar-label { font-weight: 600; font-size: 14px; }
+  .pd-bar-row .pd-bar-track {
+    background: #f1f5f9;
+    height: 36px;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pd-bar-row .pd-bar-fill {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding-left: 14px;
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+  .pd-bar-row .pd-bar-fill.red {
+    background: linear-gradient(90deg, #ef4444, #b91c1c);
+  }
+  .pd-bar-row .pd-bar-fill.green {
+    background: linear-gradient(90deg, #10b981, #047857);
+  }
+  .pd-bar-row .pd-bar-num {
+    font-weight: 700;
+    color: #1e293b;
+    text-align: right;
+    font-size: 14px;
+  }
+
+  /* 阶段时间线 */
+  .pd-timeline {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+  .pd-tl-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    height: 240px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .pd-tl-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 80px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .pd-tl-bar {
+    width: 100%;
+    max-width: 56px;
+    background: linear-gradient(180deg, #60a5fa, #1e3a8a);
+    border-radius: 4px 4px 0 0;
+    min-height: 8px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .pd-tl-bar:hover { transform: scaleY(1.04) translateY(-2px); }
+  .pd-tl-bar.gate { background: linear-gradient(180deg, #fbbf24, #b45309); }
+  .pd-tl-value {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+  .pd-tl-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .pd-tl-num {
+    width: 24px;
+    height: 24px;
+    background: #2563eb;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .pd-tl-num.gate { background: #d97706; }
+  .pd-tl-text {
+    font-size: 11px;
+    color: #475569;
+    text-align: center;
+    max-width: 90px;
+  }
+
+  /* 类比卡片 */
+  .analogy {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    align-items: stretch;
+    margin-top: 12px;
+  }
+  .ana-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px 14px;
+    text-align: center;
+    position: relative;
+  }
+  .ana-card.l1 { border-top: 4px solid #ef4444; }
+  .ana-card.l2 { border-top: 4px solid #f59e0b; }
+  .ana-card.l3 { border-top: 4px solid #3b82f6; }
+  .ana-card.l4 { border-top: 4px solid #10b981; }
+  .ana-emoji { font-size: 32px; }
+  .ana-title {
+    font-weight: 700;
+    color: #0f172a;
+    margin: 8px 0 4px;
+    font-size: 13px;
+  }
+  .ana-eq {
+    color: #64748b;
+    font-size: 11px;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  .ana-desc { font-size: 12px; color: #475569; line-height: 1.5; }
+  @media (max-width: 900px) {
+    .analogy { grid-template-columns: repeat(2, 1fr); }
+    .pd-hero { grid-template-columns: 1fr; }
+    .pd-arrow { transform: rotate(90deg); }
+  }
+
+  /* pitfalls */
+  details {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    padding: 12px 16px;
+  }
+  details[open] { background: #fefce8; }
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #1e3a8a;
+  }
+  details p { font-size: 13px; color: #475569; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 product-video-replication · 流程地图</h1>
+  <p>把一条参考视频 + 一张产品图，1:1 复刻成同款带货视频。10 个阶段沿主线串起来：左侧站点编号，右侧站点内容；分叉、闸门、失败回路一眼可见。</p>
+  <div class="legend">
+    <span><span class="dot" style="background:#3b82f6;"></span>自动执行</span>
+    <span><span class="dot" style="background:#7c3aed;"></span>决策分叉</span>
+    <span><span class="dot" style="background:#16a34a;"></span>仅多段路径</span>
+    <span><span class="dot" style="background:#d97706;"></span>闸门（必须停下）</span>
+    <span><span class="dot" style="background:#dc2626;"></span>失败回路</span>
+  </div>
+</header>
+
+<main>
+
+<h2>🚇 流程主线（从上往下读，跟着主线走）</h2>
+<div class="line">
+
+  <!-- 起点 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle input">🎯</div>
+      <div class="marker-label">起点</div>
+    </div>
+    <div class="station-content terminus">
+      <h3>用户给三样东西</h3>
+      <div class="description" style="color:#cbd5e1;">参考视频 mp4 + 产品图 + 任务 slug（中文，会作为飞书"任务"字段值）。</div>
+      <div class="meta">
+        <span class="k">示例</span><span class="v"><code>path/to/your-video.mp4</code> + <code>path/to/product-reference.png</code> + <code>&lt;your-task-slug&gt;</code></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 0 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle">0</div>
+      <div class="marker-label">5s</div>
+    </div>
+    <div class="station-content">
+      <h3>输入校验 <span class="badge auto">⚙️ 自动</span></h3>
+      <div class="description">先点个名，看东西齐不齐：mp4 / 产品图 / .env 密钥 / .lark-tables.json / dreamina CLI 登录。任一缺失立即停。</div>
+      <div class="meta">
+        <span class="k">检查</span><span class="v"><code>YUNWU_API_KEY</code> · <code>LARK_APP_ID/SECRET</code> · <code>dreamina</code> 在 PATH</span>
+        <span class="k">失败</span><span class="v">明确报告缺什么 → 用户补 → 重跑</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 1 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle">1</div>
+      <div class="marker-label">~60s</div>
+    </div>
+    <div class="station-content">
+      <h3>视频解析 <span class="badge auto">⚙️ 云雾 API</span></h3>
+      <div class="description">把视频喂给 Gemini，让它写出"每个镜头几秒、相机怎么动、人物在干什么、说了什么"。</div>
+      <div class="meta">
+        <span class="k">脚本</span><span class="v"><code>run_video_breakdown.py</code></span>
+        <span class="k">模型</span><span class="v">云雾 <code>gemini-3.1-pro-preview</code>（KIE 同模型降级）</span>
+        <span class="k">产物</span><span class="v"><code>breakdown.json</code> + <code>breakdown.md</code></span>
+        <span class="k">关键字段</span><span class="v"><code>visual_shots[]</code>（含 shot_size / camera / action / dialogue）+ <code>seedance_segments[]</code></span>
+        <span class="k">人工</span><span class="v">瞄一眼 .md，分镜识别明显错才重跑</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 2 决策 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle decision"><span>2</span></div>
+      <div class="marker-label">决策</div>
+    </div>
+    <div class="station-content decision">
+      <h3>分段路由 <span class="badge decision">◆ 决策</span></h3>
+      <div class="description">看视频总时长决定走单段路径还是多段路径。≤16 秒压成 1 段（最长 15s）；>16 秒按 Gemini 建议拆多段。</div>
+      <div class="meta">
+        <span class="k">脚本</span><span class="v"><code>segment_router.py</code></span>
+        <span class="k">产物</span><span class="v"><code>segmentation.json</code>（routing 字段）</span>
+        <span class="k">规则</span><span class="v">每段 4-15s 整数；frac&gt;0.3 进 1，≤0.3 去尾</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分叉 -->
+  <div class="branch">
+    <div class="branch-title">▼ 路径分叉 ▼</div>
+    <div class="lanes">
+
+      <div class="lane">
+        <div class="lane-label">🛤 single_segment（≤16s）</div>
+        <div class="lane-flow">
+          <div class="lane-step optional">
+            <div class="step-name">Stage 3 跳过</div>
+            <div class="step-detail">单段不需要锚点图，节省两次生图</div>
+          </div>
+          <div class="lane-step">
+            <div class="step-name">Stage 4 出 1 张六宫格</div>
+            <div class="step-detail">参考图只有产品图 1 张</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-label">🛤 multi_segment（>16s）</div>
+        <div class="lane-flow">
+          <div class="lane-step optional">
+            <div class="step-name">Stage 3a 场景锚点</div>
+            <div class="step-detail">抽空场景帧 → 生 <code>anchors/scene.png</code></div>
+          </div>
+          <div class="lane-step optional">
+            <div class="step-name">Stage 3b 人物锚点</div>
+            <div class="step-detail">分 L0/L1/L2/L3 → 生 <code>anchors/person*.png</code></div>
+          </div>
+          <div class="lane-step">
+            <div class="step-name">Stage 4 每段都出六宫格</div>
+            <div class="step-detail">参考图 = 产品图 + scene + person</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 4 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle">4</div>
+      <div class="marker-label">~60s/张</div>
+    </div>
+    <div class="station-content">
+      <h3>六宫格故事板 <span class="badge auto">⚙️ 云雾生图</span></h3>
+      <div class="description">画一张 3×2 的小方格分镜，每格代表视频里一个时刻，作为给 Seedance 生视频时的视觉参考。</div>
+      <div class="meta">
+        <span class="k">脚本</span><span class="v"><code>yunwu_image_generate.py</code></span>
+        <span class="k">模型</span><span class="v"><code>gpt-image-2-all</code>（4:5 真 1024×1280 像素）</span>
+        <span class="k">产物</span><span class="v"><code>grids/partN.png</code></span>
+        <span class="k">铁律</span><span class="v">参考图锁定的不重复；人物 identity 对齐原片（防默认亚洲面孔）</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 4.5 闸门 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle gate">4.5</div>
+      <div class="marker-label">🚪 闸门</div>
+    </div>
+    <div class="station-content gate">
+      <h3>Grid ↔ Breakdown 强制对账 <span class="badge gate">🚪 闸门</span> <span class="fail-loop">↺ 不通过回 Stage 4</span></h3>
+      <div class="description">出图后立刻拿着 breakdown.json 的文字版核对每一格：景别、机位、动作、口播、产品有没有按描述出现。<strong>不通过禁止往后走</strong>。</div>
+      <div class="meta">
+        <span class="k">核对</span><span class="v">shot_size / camera_motion / first_frame_state / action / dialogue / product_role</span>
+        <span class="k">产物</span><span class="v"><code>output/&lt;slug&gt;/self-check.md</code>（逐 shot 打勾）</span>
+        <span class="k">不通过</span><span class="v">改 grid prompt 对应描述 → 重生 → 再过一次</span>
+        <span class="k">特点</span><span class="v">纯文字比对，不必抽帧；快、便宜，能拦住大多数机位错</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 5 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle">5</div>
+      <div class="marker-label">人工</div>
+    </div>
+    <div class="station-content">
+      <h3>Seedance Prompt <span class="badge manual">📝 Claude 按模板填写</span></h3>
+      <div class="description">把 breakdown 翻译成"导演指令"：每个时间段写机位 + 动作 + 口播原文。1:1 复刻原文案，只换品牌名 / 产品名 / 规格 / 关键功效词。</div>
+      <div class="meta">
+        <span class="k">权威</span><span class="v"><code>references/seedance-prompt-guide.md</code>（5 条铁律 + 单段/多段模板）</span>
+        <span class="k">写法</span><span class="v">原样复制模板填空；收尾固定句不改字</span>
+        <span class="k">产物</span><span class="v"><code>prompts/&lt;slug&gt;/seedance/partN.md</code></span>
+        <span class="k">禁忌</span><span class="v">不写"硬切到下一段" / "承接前段" / 人声属性 / 防御型禁止句</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 6 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle">6</div>
+      <div class="marker-label">~20s</div>
+    </div>
+    <div class="station-content">
+      <h3>飞书三表归档 <span class="badge auto">⚙️ lark-cli</span></h3>
+      <div class="description">把所有产物（视频拆解、生图提示词、Seedance 复刻包）一次性塞进飞书 3 张表，方便用户在飞书审核 / 修改 / 协作。</div>
+      <div class="meta">
+        <span class="k">脚本</span><span class="v"><code>push_breakdown / push_genprompts / push_replication</code></span>
+        <span class="k">参数</span><span class="v"><code>--replace</code> 删旧行重塞，避免重复</span>
+        <span class="k">附件</span><span class="v">六宫格 + 产品图 + 锚点图 + 后续 mp4 都挂在对应行</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 7 闸门 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle gate">7</div>
+      <div class="marker-label">🚪 闸门</div>
+    </div>
+    <div class="station-content gate">
+      <h3>用户审核闸门 <span class="badge gate">🚪 人工</span> <span class="fail-loop">↺ 不通过回对应 Stage</span></h3>
+      <div class="description">把飞书链接发给用户，<strong>停下来等回复"通过"</strong>。任何其他回复都不能往下走，包括"看着可以""差不多"。</div>
+      <div class="meta">
+        <span class="k">用户做</span><span class="v">在飞书过 3 张表内容、六宫格、Seedance prompt 文案</span>
+        <span class="k">不通过</span><span class="v">用户提改动 → 回退到对应 Stage 改 → 重推飞书 → 再等"通过"</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 8 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle">8</div>
+      <div class="marker-label">~5-8min</div>
+    </div>
+    <div class="station-content">
+      <h3>集梦 CLI 生视频 <span class="badge auto">⚙️ Dreamina CLI</span> <span class="fail-loop">↺ fail 原参数重试 1-2 次</span></h3>
+      <div class="description">把每段 Seedance prompt 喂给集梦，它调火山方舟 Seedance 2.0 跑出 mp4。多段串行。</div>
+      <div class="meta">
+        <span class="k">脚本</span><span class="v"><code>dreamina_generate.py</code></span>
+        <span class="k">模型</span><span class="v"><code>seedance2.0_vip</code>（仅 720p/1080p，不支持 480p）</span>
+        <span class="k">参数</span><span class="v">9:16 / 4-15s 整数 / generate_audio=true / watermark=false</span>
+        <span class="k">失败</span><span class="v">"final generation failed" 常是瞬时，原参数重试 1-2 次大概率过</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Stage 9 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle">9</div>
+      <div class="marker-label">~20s</div>
+    </div>
+    <div class="station-content">
+      <h3>视频回写飞书 <span class="badge auto">⚙️ lark-cli</span></h3>
+      <div class="description">每段 mp4 上传到飞书"复刻包"表对应行，自动写明生成方式 + 模型参数。用户在飞书播放验收。</div>
+      <div class="meta">
+        <span class="k">脚本</span><span class="v"><code>lark_upload_video.py</code></span>
+        <span class="k">关键参数</span><span class="v"><code>--task-slug</code> + <code>--row "Part N"</code> 精确匹配行</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- 终点 -->
+  <div class="station">
+    <div class="station-marker">
+      <div class="marker-circle output">🎉</div>
+      <div class="marker-label">交付</div>
+    </div>
+    <div class="station-content terminus">
+      <h3>交付</h3>
+      <div class="description" style="color:#cbd5e1;">本地多段 mp4 路径 + 飞书复刻包表链接。用户在飞书播放、对比、定版。</div>
+    </div>
+  </div>
+
+</div>
+
+<h2>🔧 全流程用到的工具 / API</h2>
+<div class="tool-block">
+  <div class="tool-grid">
+    <div class="tool">
+      <div class="name">云雾 AI <code>YUNWU_API_KEY</code></div>
+      <div class="desc">Gemini 3.1 Pro Preview 视频解析 + gpt-image-2-all 生图（同一个 key）</div>
+    </div>
+    <div class="tool">
+      <div class="name">KIE <code>KIE_API_KEY</code></div>
+      <div class="desc">Stage 1 备用降级，同样跑 Gemini 3.1 Pro Preview，云雾挂了时兜底</div>
+    </div>
+    <div class="tool">
+      <div class="name">飞书 <code>LARK_APP_ID</code> / <code>SECRET</code></div>
+      <div class="desc">通过 lark-cli 写多维表格（3 张表归档 + mp4 附件回写）</div>
+    </div>
+    <div class="tool">
+      <div class="name">集梦 Dreamina CLI</div>
+      <div class="desc">本地装好并登录；调用 <code>seedance2.0_vip</code> 生视频</div>
+    </div>
+    <div class="tool">
+      <div class="name">脚本目录</div>
+      <div class="desc"><code>.agents/skills/product-video-replication/scripts/</code></div>
+    </div>
+    <div class="tool">
+      <div class="name">规则目录</div>
+      <div class="desc"><code>.agents/skills/product-video-replication/references/</code>（写 prompt 前必看）</div>
+    </div>
+    <div class="tool">
+      <div class="name">本任务产物</div>
+      <div class="desc"><code>output/product-video-replication/&lt;slug&gt;/</code></div>
+    </div>
+    <div class="tool">
+      <div class="name">本任务提示词</div>
+      <div class="desc"><code>prompts/product-video-replication/&lt;slug&gt;/</code></div>
+    </div>
+  </div>
+</div>
+
+<h2>⚠️ 常踩的 5 个坑</h2>
+<details open>
+  <summary>1. 生图默认生成亚洲面孔</summary>
+  <p>gpt-image-2-all 拿中文 prompt 默认偏向亚洲面孔。复刻欧美 / 拉丁人物时，必须在 grid prompt 显式写"金发 / 铂金 / 棕发 + 欧美 / 拉丁 + 白皙肤色"。已被 Stage 4.5 自检覆盖。</p>
+</details>
+<details>
+  <summary>2. Seedance 文案别整段重写</summary>
+  <p>规则是 "1:1 文案复刻，只换品牌名/产品名/规格/关键功效词"。"yellow lens" → "deep black cat-eye lens" OK；整句重写成"全新升级科技感太阳镜"违规。</p>
+</details>
+<details>
+  <summary>3. 集梦 fail 通常是瞬时</summary>
+  <p>"final generation failed" 没有具体错因，60% 概率是平台瞬时。原参数重试 1-2 次大多能过；仍失败再排查 prompt 文案 / 参考图。</p>
+</details>
+<details>
+  <summary>4. 飞书附件必须 --replace 重推</summary>
+  <p>重生了 grid 不重推飞书 = 用户打开飞书看的是旧图。本 skill 已加规则：每次重生 grid 后必须紧跟 <code>push_genprompts_to_lark.py</code> + <code>push_replication_to_lark.py --replace</code>。</p>
+</details>
+<details>
+  <summary>5. seedance2.0_vip 不支持 480p</summary>
+  <p>只支持 720p / 1080p。默认 720p，用户明确要求才升 1080p。</p>
+</details>
+
+<h2>📁 Skill 目录结构（讲解版）</h2>
+<div class="tree-legend">
+  <span><span class="swatch" style="background:#fbbf24;"></span>入口</span>
+  <span><span class="swatch" style="background:#60a5fa;"></span>目录</span>
+  <span><span class="swatch" style="background:#34d399;"></span>对应某个 Stage 的主脚本</span>
+  <span><span class="swatch" style="background:#e2e8f0;"></span>普通文件</span>
+  <span><span class="swatch" style="background:#94a3b8;"></span>内部模块（脚本之间复用）</span>
+</div>
+<pre class="tree"><span class="header"># 路径：.agents/skills/product-video-replication/</span>
+
+📦 <span class="root">product-video-replication/</span>                     <span class="note">本 skill 根目录</span>
+│
+<span class="branch">├──</span> <span class="file-key">SKILL.md</span>                                  <span class="star">⭐</span> <span class="note-hot">主入口：skill 定义 + 10 阶段流程说明（Claude 调 skill 时第一份读的文件）</span>
+<span class="branch">├──</span> <span class="file">FLOW.md</span>                                   <span class="note">流程图（Mermaid 文本版）</span>
+<span class="branch">├──</span> <span class="file">FLOW.html</span>                                 <span class="star">⭐</span> <span class="note-hot">本页：可视化讲解版流程图</span>
+│
+<span class="branch">├──</span> 📂 <span class="dir">scripts/</span>                                <span class="note">所有 Python 脚本（被 SKILL.md 各阶段调用）</span>
+<span class="branch">│   ├──</span> <span class="file-key">run_video_breakdown.py</span>              <span class="note">Stage 1 入口（自动选云雾或 KIE）</span>
+<span class="branch">│   ├──</span> <span class="file">yunwu_gemini_video_breakdown.py</span>     <span class="note">Stage 1 云雾实现（gemini-3.1-pro-preview）</span>
+<span class="branch">│   ├──</span> <span class="file">kie_gemini_video_breakdown.py</span>       <span class="note">Stage 1 KIE 备用实现（云雾挂了用）</span>
+<span class="branch">│   ├──</span> <span class="file-key">segment_router.py</span>                   <span class="note">Stage 2：决定单段 / 多段，按 ≤16s 阈值压缩</span>
+<span class="branch">│   ├──</span> <span class="file-key">yunwu_image_generate.py</span>             <span class="note">Stage 3 + Stage 4 共用：调云雾 gpt-image-2-all 生图</span>
+<span class="branch">│   ├──</span> <span class="file-key">push_breakdown_to_lark.py</span>           <span class="note">Stage 6：推「视频拆解」表（每个 shot 一行）</span>
+<span class="branch">│   ├──</span> <span class="file-key">push_genprompts_to_lark.py</span>          <span class="note">Stage 6：推「生图提示词」表（每张 grid/anchor 一行）</span>
+<span class="branch">│   ├──</span> <span class="file-key">push_replication_to_lark.py</span>         <span class="note">Stage 6：推「Seedance 复刻包」表（每段一行，含视频附件位）</span>
+<span class="branch">│   ├──</span> <span class="file-key">dreamina_generate.py</span>                <span class="note">Stage 8：调本地 dreamina CLI 生 mp4，含 poll 轮询</span>
+<span class="branch">│   ├──</span> <span class="file-key">lark_upload_video.py</span>                <span class="note">Stage 9：mp4 上传到飞书复刻包表对应行</span>
+<span class="branch">│   ├──</span> <span class="file-int">_breakdown_prompt.py</span>                <span class="note">内部：Stage 1 用来生成给 Gemini 的视频解析 prompt</span>
+<span class="branch">│   ├──</span> <span class="file-int">_lark_bitable.py</span>                    <span class="note">内部：封装 lark-cli base 操作（建表/查表/写记录）</span>
+<span class="branch">│   ├──</span> <span class="file-int">_lark_config.py</span>                     <span class="note">内部：读 .lark-tables.json，拿 base_token / table_id / field_id</span>
+<span class="branch">│   └──</span> <span class="file-int">_prompt_files.py</span>                    <span class="note">内部：扫描 prompts/&lt;slug&gt;/ 找 grid/anchor/seedance 文件</span>
+│
+<span class="branch">├──</span> 📂 <span class="dir">references/</span>                             <span class="note">规则与方法论文档（写 prompt 前必看）</span>
+<span class="branch">│   ├──</span> <span class="file-key">seedance-prompt-guide.md</span>            <span class="star">⭐</span> <span class="note-hot">Stage 5 唯一权威：5 条铁律 + 单段/多段模板</span>
+<span class="branch">│   ├──</span> <span class="file-key">storyboard-grid-guide.md</span>            <span class="star">⭐</span> <span class="note-hot">Stage 4 六宫格写法（已含 §7 自检对账规则）</span>
+<span class="branch">│   ├──</span> <span class="file">consistency-anchors.md</span>              <span class="note">Stage 3 锚点图 L0-L3 分级判定与 L2 链式编辑</span>
+<span class="branch">│   ├──</span> <span class="file">segmentation-rules.md</span>               <span class="note">Stage 2 分段规则细则（取整、压缩、阈值）</span>
+<span class="branch">│   ├──</span> <span class="file">dreamina-cli-workflow.md</span>            <span class="note">Stage 8 集梦 CLI 详细用法</span>
+<span class="branch">│   ├──</span> <span class="file">lark-archive-workflow.md</span>            <span class="note">Stage 6 飞书归档详解（字段映射 / 表结构）</span>
+<span class="branch">│   ├──</span> <span class="file">workflow-gates.md</span>                   <span class="note">各阶段闸门条件、必备产物、暂停规则</span>
+<span class="branch">│   ├──</span> <span class="file">api-prompts.md</span>                      <span class="note">Stage 1 视频解析的 Gemini prompt 原文</span>
+<span class="branch">│   ├──</span> <span class="file">api-provider-boundaries.md</span>          <span class="note">云雾 / KIE / 火山方舟 / 集梦 各 API 的边界与互斥</span>
+<span class="branch">│   ├──</span> <span class="file">person-anchor-board-prompt.md</span>       <span class="note">人物锚点图统一规范（16:9 横版 + 三视图）</span>
+<span class="branch">│   ├──</span> <span class="file">image-generation.md</span>                 <span class="note">生图通用规范</span>
+<span class="branch">│   ├──</span> <span class="file">image-prompt-methodology.md</span>         <span class="note">生图 prompt 写作方法论</span>
+<span class="branch">│   ├──</span> <span class="file">image-workflow.md</span>                   <span class="note">生图工作流</span>
+<span class="branch">│   ├──</span> <span class="file">image-generation-log.md</span>             <span class="note">历史生图实验记录</span>
+<span class="branch">│   ├──</span> <span class="file">seedance-prompt-table.md</span>            <span class="note">Seedance prompt 字段对照表</span>
+<span class="branch">│   ├──</span> <span class="file">seedance-workflow.md</span>                <span class="note">Seedance 完整工作流（含 API 模式）</span>
+<span class="branch">│   ├──</span> <span class="file">shot-table-schema.md</span>                <span class="note">分镜表 schema 定义</span>
+<span class="branch">│   ├──</span> <span class="file">video-breakdown-framework-table.md</span>  <span class="note">视频拆解结构化框架</span>
+<span class="branch">│   ├──</span> <span class="file">lineart-composition-prompt.md</span>       <span class="note">线稿构图 prompt（高级用法）</span>
+<span class="branch">│   ├──</span> <span class="file">storyboard-image-prompts.md</span>         <span class="note">分镜图 prompt 合集</span>
+<span class="branch">│   └──</span> <span class="file">revision-workflow.md</span>                <span class="note">修订流程（用户提改时怎么回退）</span>
+│
+<span class="branch">├──</span> 📂 <span class="dir">prompts/</span>                                <span class="note">各阶段 prompt 模板</span>
+<span class="branch">│   └──</span> 📂 <span class="dir">hot-video-replication/</span>             <span class="note">本 skill 的模板集合（"热门视频复刻"系列）</span>
+<span class="branch">│       ├──</span> <span class="file-key">storyboard-grid-v1.md</span>           <span class="star">⭐</span> <span class="note-hot">Stage 4 六宫格模板（已含 §5-§7 新增铁律）</span>
+<span class="branch">│       ├──</span> <span class="file-key">scene-anchor-v1.md</span>              <span class="note">Stage 3a 场景锚点图模板</span>
+<span class="branch">│       ├──</span> <span class="file">product-sku-analysis-v1.md</span>      <span class="note">产品 SKU 分析 prompt（识别包装/Logo/字样）</span>
+<span class="branch">│       ├──</span> <span class="file">kie-video-segmentation-v1.md</span>    <span class="note">KIE 路径的分段 prompt</span>
+<span class="branch">│       ├──</span> <span class="file">adapted-replication-plan-v1.md</span>  <span class="note">复刻整体计划 prompt</span>
+<span class="branch">│       └──</span> <span class="file">table-breakdown-v3.md</span>           <span class="note">拆解表生成 prompt（v3 版）</span>
+│
+<span class="branch">└──</span> 📂 <span class="dir">integrations/</span>                           <span class="note">低层 API 封装（被 scripts/ 复用）</span>
+<span class="branch">    ├──</span> <span class="file-int">common.py</span>                            <span class="note">公共工具（如 require_env 读环境变量）</span>
+<span class="branch">    ├──</span> 📂 <span class="dir">yunwu/</span>                             <span class="note">云雾 AI 平台封装</span>
+<span class="branch">    │   └──</span> <span class="file-int">native_gemini.py</span>                <span class="note">云雾 Gemini 原生调用</span>
+<span class="branch">    └──</span> 📂 <span class="dir">kie/</span>                               <span class="note">KIE API 封装（备用）</span>
+<span class="branch">        ├──</span> <span class="file-int">gemini31_pro.py</span>                 <span class="note">KIE 上的 Gemini 3.1 Pro 调用</span>
+<span class="branch">        └──</span> <span class="file-int">file_upload.py</span>                  <span class="note">KIE 文件上传（视频/图片）</span></pre>
+
+<h2>📚 渐进式加载（Skill 最大的好处）</h2>
+
+<div class="pd-hero">
+  <div class="pd-stat">
+    <div class="pd-label">如果全部塞进 Claude 上下文</div>
+    <div class="pd-num red">~91K</div>
+    <div class="pd-sublabel">tokens · 上下文炸了</div>
+  </div>
+  <div class="pd-arrow">→</div>
+  <div class="pd-stat">
+    <div class="pd-label">实际只加载用到的部分</div>
+    <div class="pd-num green">~18K</div>
+    <div class="pd-sublabel">tokens · 完成同一个任务</div>
+    <div class="pd-badge">⚡ 节省 80%</div>
+  </div>
+</div>
+
+<h3 style="margin: 20px 0 10px; font-size: 16px; color: #0f172a;">▎ 4 层加载顺序（从最常加载到几乎不加载）</h3>
+<div class="layers">
+  <div class="layer l1">
+    <span class="l-tag">L1 永远在</span>
+    <span class="l-icon">🪪</span>
+    <span class="l-body">
+      <span class="l-name">description（SKILL.md frontmatter）</span>
+      <span class="l-meta">每次对话都加载到 system prompt，Claude 一眼看清"什么时候该用这个 skill"</span>
+    </span>
+    <span class="l-size">~150 tokens</span>
+  </div>
+  <div class="layer l2">
+    <span class="l-tag">L2 触发时</span>
+    <span class="l-icon">📖</span>
+    <span class="l-body">
+      <span class="l-name">SKILL.md 正文</span>
+      <span class="l-meta">用户说"复刻这条视频" → Claude 决定调本 skill → 一次性读完 10 阶段流程概览</span>
+    </span>
+    <span class="l-size">~3,000 tokens</span>
+  </div>
+  <div class="layer l3">
+    <span class="l-tag">L3 按需读</span>
+    <span class="l-icon">📚</span>
+    <span class="l-body">
+      <span class="l-name">references/ + prompts/</span>
+      <span class="l-meta">跑到具体 Stage 才打开对应文档：Stage 4 → storyboard-grid-guide.md；Stage 5 → seedance-prompt-guide.md。其他 19 份全程不碰</span>
+    </span>
+    <span class="l-size">~10,000 tokens<br>(实际用到)</span>
+  </div>
+  <div class="layer l4">
+    <span class="l-tag">L4 执行</span>
+    <span class="l-icon">⚙️</span>
+    <span class="l-body">
+      <span class="l-name">scripts/ + integrations/</span>
+      <span class="l-meta">Claude 不读 Python 源码，直接 Bash 跑脚本。只把脚本的 stdout（如"图片已生成"）拿回来当工具结果</span>
+    </span>
+    <span class="l-size">~0 tokens<br>(源码不读)</span>
+  </div>
+</div>
+
+<h3 style="margin: 24px 0 10px; font-size: 16px; color: #0f172a;">▎ 对比：全加载 vs 渐进加载</h3>
+<div class="pd-bars">
+  <div class="pd-bar-row">
+    <div class="pd-bar-label">❌ 假设全加载</div>
+    <div class="pd-bar-track">
+      <div class="pd-bar-fill red" style="width: 100%;">91,000 tokens</div>
+    </div>
+    <div class="pd-bar-num">100%</div>
+  </div>
+  <div class="pd-bar-row">
+    <div class="pd-bar-label">✅ 渐进式加载</div>
+    <div class="pd-bar-track">
+      <div class="pd-bar-fill green" style="width: 20%;">18,000</div>
+    </div>
+    <div class="pd-bar-num">20%</div>
+  </div>
+  <div style="font-size: 12px; color: #64748b; margin-top: 10px; line-height: 1.6;">
+    <strong>没有渐进式加载会怎样：</strong>用户 1 句"复刻视频"还没说完，系统 prompt 已吃掉 91K；装 5 个这种 skill = 上下文塞爆；改 1 行规则要重发整个 skill。
+  </div>
+</div>
+
+<h3 style="margin: 24px 0 10px; font-size: 16px; color: #0f172a;">▎ 本 skill 跑一个 15s 单段复刻任务时，每阶段累计 token（鼠标悬停看明细）</h3>
+<div class="pd-timeline">
+  <div class="pd-tl-row">
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 5%;" title="L1 description 永久驻留">
+        <span class="pd-tl-value">150</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">−</div>
+        <div class="pd-tl-text">空闲</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 18%;" title="+SKILL.md 正文 3000">
+        <span class="pd-tl-value">3.2K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">0</div>
+        <div class="pd-tl-text">校验</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 25%;" title="+api-prompts.md + breakdown.md">
+        <span class="pd-tl-value">4.5K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">1</div>
+        <div class="pd-tl-text">视频解析</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 28%;" title="+segmentation-rules + segmentation.md">
+        <span class="pd-tl-value">5K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">2</div>
+        <div class="pd-tl-text">分段路由</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 28%;" title="单段路径跳过">
+        <span class="pd-tl-value">5K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">3</div>
+        <div class="pd-tl-text">锚点(跳)</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 50%;" title="+storyboard-grid-guide + grid-v1 + grid prompt 写作">
+        <span class="pd-tl-value">9K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">4</div>
+        <div class="pd-tl-text">六宫格</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar gate" style="height: 53%;" title="+self-check.md 对账">
+        <span class="pd-tl-value">9.5K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num gate">4.5</div>
+        <div class="pd-tl-text">闸门对账</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 80%;" title="+seedance-prompt-guide 5000 + 写 partN.md">
+        <span class="pd-tl-value">14.5K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">5</div>
+        <div class="pd-tl-text">Seedance</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 85%;" title="+lark-archive-workflow + 3 次 push 结果">
+        <span class="pd-tl-value">15.4K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">6</div>
+        <div class="pd-tl-text">飞书归档</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar gate" style="height: 85%;" title="不加载新文档，仅等待用户">
+        <span class="pd-tl-value">15.4K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num gate">7</div>
+        <div class="pd-tl-text">审核闸门</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 92%;" title="+dreamina-cli-workflow + 生视频 stdout">
+        <span class="pd-tl-value">16.6K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">8</div>
+        <div class="pd-tl-text">集梦生视频</div>
+      </div>
+    </div>
+    <div class="pd-tl-step">
+      <div class="pd-tl-bar" style="height: 100%;" title="+lark_upload_video stdout">
+        <span class="pd-tl-value">~18K</span>
+      </div>
+      <div class="pd-tl-label">
+        <div class="pd-tl-num">9</div>
+        <div class="pd-tl-text">回写飞书</div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size: 11px; color: #64748b; margin-top: 14px; text-align: center;">
+    📊 阶段从左到右累加；橙色柱 = 闸门阶段（不加载新文档，等用户/对账）
+  </div>
+</div>
+
+<h3 style="margin: 24px 0 10px; font-size: 16px; color: #0f172a;">▎ 🍽 餐厅菜单类比（小白最快理解的版本）</h3>
+<div class="analogy">
+  <div class="ana-card l1">
+    <div class="ana-emoji">📋</div>
+    <div class="ana-eq">≈ description</div>
+    <div class="ana-title">门口菜单</div>
+    <div class="ana-desc">人人都能看一眼<br>知道这餐厅卖啥</div>
+  </div>
+  <div class="ana-card l2">
+    <div class="ana-emoji">📖</div>
+    <div class="ana-eq">≈ SKILL.md 正文</div>
+    <div class="ana-title">详细菜品介绍</div>
+    <div class="ana-desc">真的点菜了<br>才会翻开看做法概述</div>
+  </div>
+  <div class="ana-card l3">
+    <div class="ana-emoji">📚</div>
+    <div class="ana-eq">≈ references/ + prompts/</div>
+    <div class="ana-title">厨师手里的菜谱</div>
+    <div class="ana-desc">炒到具体哪一步<br>才翻对应那一页</div>
+  </div>
+  <div class="ana-card l4">
+    <div class="ana-emoji">🍳</div>
+    <div class="ana-eq">≈ scripts/</div>
+    <div class="ana-title">厨房里在做菜</div>
+    <div class="ana-desc">你看不到全过程<br>只看到端上来的菜</div>
+  </div>
+</div>
+<div style="font-size: 12px; color: #64748b; margin-top: 12px; line-height: 1.6; background: #f8fafc; padding: 14px 18px; border-radius: 8px; border-left: 3px solid #2563eb;">
+  💡 <strong>所以 Skill 的最大价值是</strong>：让 Claude 同时"知道很多 skill 存在"（菜单都看一眼），却"只在用到时才进厨房"（按需加载）。一台机器装 100 个 skill 也不会撑爆上下文。
+</div>
+
+<h2>🎯 讲解时的"目录三层结构"</h2>
+<div class="tool-block">
+  <div class="tool-grid">
+    <div class="tool">
+      <div class="name">第 1 层：scripts/（动手做事的）</div>
+      <div class="desc">每个 Stage 对应一个或几个脚本。前缀带下划线 <code>_xxx.py</code> 的是内部模块，别人不会直接调，只是给主脚本复用。</div>
+    </div>
+    <div class="tool">
+      <div class="name">第 2 层：references/（讲规则讲方法）</div>
+      <div class="desc">所有"写 prompt 怎么写、各 stage 闸门怎么判"的方法论文档。⭐ 标记的两份是 Stage 4/5 的唯一权威。</div>
+    </div>
+    <div class="tool">
+      <div class="name">第 3 层：prompts/ + integrations/（素材 + 底层）</div>
+      <div class="desc"><strong>prompts/</strong>：实际的 prompt 模板文件（填空型）；<strong>integrations/</strong>：API 调用最底层封装，scripts/ 通过它们说话。</div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+</body>
+</html>
